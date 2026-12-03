@@ -148,11 +148,11 @@ const V2 = {
 
 /** Every version, in the order the menu lists them. */
 export const GAMES_CONFIG = Object.freeze(
-  [V1, V2].map((v) => Object.freeze({ ...v, playerConfig: Object.freeze({ ...v.playerConfig }) })),
+  [V2].map((v) => Object.freeze({ ...v, playerConfig: Object.freeze({ ...v.playerConfig }) })),
 );
 
 export const VERSION_IDS = Object.freeze(GAMES_CONFIG.map((v) => v.id));
-export const DEFAULT_VERSION_ID = 'v1';
+export const DEFAULT_VERSION_ID = 'v2';
 /** The query parameter that selects a version, e.g. /?version=v2. */
 export const VERSION_PARAM = 'version';
 /** Key under which the player's last choice is saved (see utils/storage.js). */

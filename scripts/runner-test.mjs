@@ -25,7 +25,6 @@ const { JOURNEY_LENGTH, FINISH_CLEAR, WORLD_COUNT } = await import('../src/syste
 const { GAME_EVENTS } = await import('../src/systems/events/gameEvents.js');
 const { computeScore } = await import('../src/systems/scoring/scoring.js');
 const { PREVIEW_SEEDS } = await import('../src/systems/rewards/preview.js');
-const { createGameSim } = await import('../src/systems/game/createGameSim.js');
 
 let failures = 0;
 const check = (name, cond, detail = '') => {
@@ -188,15 +187,9 @@ const stepN = (s, n) => {
 // ---- the interface the loop, the HUD, the events and the scene read (it must match the flying simulation's)
 {
   const r = createRunnerSim();
-  const f = createGameSim();
-  const flat = (o, prefix = '') => Object.keys(o).flatMap((k) => (o[k] && typeof o[k] === 'object' && !(o[k] instanceof Set) && k !== 'events' && k !== 'obstacles' && k !== 'orbs' && k !== 'items' && k !== 'track' && k !== 'hazard' ? flat(o[k], `${prefix}${k}.`) : [`${prefix}${k}`]));
   const missing = ['phase', 'seed', 'time', 'distance', 'prevDistance', 'speed', 'orbsCollected', 'orbStreak', 'bestStreak', 'nearMisses', 'crashCause', 'magnetLeft', 'shield', 'shieldLeft', 'grace', 'alpha', 'events', 'obstacles', 'orbs', 'items', 'track', 'fx', 'input', 'bird', 'metres', 'score', 'completed', 'results', 'reset', 'flap', 'setHolding', 'setDive', 'step', 'renderDistance', 'renderBirdY'].filter((k) => !(k in r));
   check('the runner exposes what the loop, the HUD and the scene read', missing.length === 0, missing.join());
-  const birdMissing = Object.keys(f.bird).filter((k) => !(k in r.bird));
-  check('its bird has every field the flying bird has (so the avatar layer and the trail work)', birdMissing.length === 0, birdMissing.join());
-  void flat;
-  check('and tells the loop which bot it needs', r.kind === 'runner' && f.kind === undefined);
-  check('its results have the same shape as the flying game\'s (so the store takes them as they are)', Object.keys(r.results()).sort().join() === Object.keys(f.results()).sort().join());
+  check('and tells the loop which bot it needs', r.kind === 'runner');
   check('the runner has no power-ups (the pool is there and empty)', r.items.active.size === 0 && r.shield === false && r.magnetLeft === 0);
 }
 
@@ -347,22 +340,11 @@ function botRun(seed, maxMetres = JOURNEY_LENGTH) {
     st().endRun({ score, distance: Math.floor(score / 2), orbs: 3, bestStreak: 2, nearMisses: 1, cause: 'rock', completed: false, worlds: 0 });
     st().exitToMenu();
   };
-  check('the store starts in v1', st().versionId === 'v1' && st().screen === SCREENS.HOME);
-  finish(400);
-  check('a v1 run sets the v1 best score and is saved under the original key', st().bestScore === 400 && mem.get('fireflipper:bestScore') === '400');
-  st().selectVersion('v2');
-  check('switching to v2 shows an empty record: its own best score, stats and achievements', st().bestScore === 0 && st().stats.runs === 0 && Object.keys(st().earned).length === 0);
+  check('the standalone store starts in Flame Runner', st().versionId === 'v2' && st().screen === SCREENS.HOME);
+  mem.set('fireflipper:bestScore', '400');
   finish(900);
-  check('a v2 run sets the v2 best score and is saved under its own key', st().bestScore === 900 && mem.get('fireflipper:v2:bestScore') === '900' && mem.get('fireflipper:bestScore') === '400');
-  check('a v2 run counts no bird as flown and unlocks no bird skin', Object.keys(st().flown).length === 0 && !mem.has('fireflipper:v2:flown') && !(st().lastResult?.unlockedSkins ?? []).length);
-  st().selectVersion('v1');
-  check('back in v1 its record is exactly as it was', st().bestScore === 400 && st().stats.runs === 1);
-  st().selectVersion('v2');
-  check('and v2 kept its own', st().bestScore === 900 && st().stats.runs === 1);
-  st().selectVersion('v1');
-  check('the session best starts again when the version changes', st().sessionBest === 0);
-  // Auto play still saves nothing in either version
-  st().selectVersion('v2');
+  check('the runner saves under its existing key without touching the flight score', st().bestScore === 900 && mem.get('fireflipper:v2:bestScore') === '900' && mem.get('fireflipper:bestScore') === '400');
+  check('runner runs leave bird progression alone', Object.keys(st().flown).length === 0 && !mem.has('fireflipper:v2:flown'));
   const before = [...mem.entries()].join();
   st().startDemo();
   st().beginRun();

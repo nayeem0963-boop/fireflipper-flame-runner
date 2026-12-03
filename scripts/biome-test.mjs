@@ -185,7 +185,7 @@ check('the edge warning switches to a daytime look on pale scenery', /NormalBlen
 
 // ------------------------------------------------------------------ the zones are scenery only
 const walk = (dir) => readdirSync(dir).flatMap((f) => (statSync(join(dir, f)).isDirectory() ? walk(join(dir, f)) : [join(dir, f)]));
-const simFiles = ['game', 'physics', 'obstacles', 'scoring', 'bot'].flatMap((d) => walk(new URL(`../src/systems/${d}`, import.meta.url).pathname)).filter((f) => f.endsWith('.js'));
+const simFiles = ['game', 'physics', 'obstacles', 'scoring', 'runner'].flatMap((d) => walk(new URL(`../src/systems/${d}`, import.meta.url).pathname)).filter((f) => f.endsWith('.js'));
 const offenders = simFiles.filter((f) => /world\/biomes|biomeWeight|zoneWeight|zoneStrength|biomeAt|dominantZone|obstacleStyleAt|theme\/themes/.test(readFileSync(f, 'utf8')));
 check('the simulation, physics, obstacles, scoring and bot never read the zones or theme', offenders.length === 0, offenders.join());
 

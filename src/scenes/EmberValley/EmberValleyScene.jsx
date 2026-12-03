@@ -13,8 +13,8 @@ import FlierField from '../../components/scene/FlierField.jsx';
 import BurstParticles from '../../components/scene/BurstParticles.jsx';
 import { useRenderSettings } from '../../hooks/useRenderSettings.js';
 import { useGameLoop } from '../../systems/game/useGameLoop.js';
-import { game } from '../../systems/game/gameInstance.js';
-import { PHASE } from '../../systems/game/createGameSim.js';
+import { runnerGame } from '../../systems/game/gameInstance.js';
+import { PHASE } from '../../systems/game/phases.js';
 import { useTheme } from '../../hooks/useTheme.js';
 import CameraRig from './CameraRig.jsx';
 import Backdrop from './Backdrop.jsx';
@@ -34,7 +34,7 @@ import { BIOMES, ZONE_IDS, biomeWeights } from '../../systems/world/biomes.js';
  * `sim` is the simulation to draw (the flying game's by default) and `runner` says it is the ground-runner's (v2): the scenery, lighting, orbs and
  * player are shared, but the runner has its own obstacles and none of the flying-only layers (hazard telegraphs, flying hazards, power-ups, edge warning).
  */
-export default function EmberValleyScene({ sim = game, runner = false }) {
+export default function EmberValleyScene({ sim = runnerGame, runner = true }) {
   const emberScroll = useCallback(() => (sim.phase === PHASE.RUNNING || sim.phase === PHASE.DYING ? sim.speed * 0.6 : 0), [sim]);
   const { emberCount } = useRenderSettings();
   const { scene } = useTheme();

@@ -3,15 +3,8 @@ import { totalOrbsOf, useGameStore } from '../../store/useGameStore.js';
 import IconButton from './IconButton.jsx';
 import SoundToggle from './SoundToggle.jsx';
 import ThemeSwitch from './ThemeSwitch.jsx';
-import ModeSelect from '../ModeSelect.jsx';
 import { FlameIcon, PlayIcon, SettingsIcon, TrophyIcon } from './Icons.jsx';
-import { useSkin } from '../../hooks/useSkin.js';
 import { ACHIEVEMENTS, achievementProgress, dailyGoalFor } from '../../systems/progression/progression.js';
-import { useTheme } from '../../hooks/useTheme.js';
-import { useGameVersion } from '../../hooks/useGameVersion.js';
-import { usesOriginalAvatar } from '../../systems/versions/versions.js';
-import { AVATAR_SPECIES, avatarFor, collectionProgress, isAvatarUnlocked } from '../../systems/avatars/avatars.js';
-import { FREE_COLOR } from '../../systems/skins/skins.js';
 import { REWARDS, ownedCount } from '../../systems/rewards/rewards.js';
 import { formatScore } from '../../systems/scoring/scoring.js';
 import { unlockAudio } from '../../systems/audio/sfx.js';
@@ -27,13 +20,6 @@ export default function HomeScreen() {
   const startPreview = useGameStore((s) => s.startPreview);
   const openSettings = useGameStore((s) => s.openSettings);
   const settingsOpen = useGameStore((s) => s.settingsOpen);
-  const avatarsOpen = useGameStore((s) => s.avatarsOpen);
-  const openAvatars = useGameStore((s) => s.openAvatars);
-  const flown = useGameStore((s) => s.flown);
-  const skin = useSkin();
-  const version = useGameVersion();
-  const theme = useTheme();
-  const selectSkin = useGameStore((s) => s.selectSkin);
   const stats = useGameStore((s) => s.stats);
   const daily = useGameStore((s) => s.daily);
   const openAchievements = useGameStore((s) => s.openAchievements);
@@ -42,13 +28,12 @@ export default function HomeScreen() {
   const rewardsOpen = useGameStore((s) => s.rewardsOpen);
   const journey = useGameStore((s) => s.journey);
   const doneCount = ACHIEVEMENTS.filter((a) => achievementProgress(a, stats, bestScore).done).length;
-  const progress = collectionProgress(bestScore, flown, theme.id);
 
   return (
     <main className="home">
       <header className="home__topbar">
-        <a className="home__domain" href="/">All games</a>
-        <span className="home__orbs" title="Fire orbs collected in every mode">
+        <span className="home__domain">Flame Runner</span>
+        <span className="home__orbs" title="Fire orbs collected">
           <span className="orb-dot" aria-hidden="true" />
           <span className="sr-only">Orbs collected: </span>
           <strong>{totalOrbs.toLocaleString()}</strong> orbs
@@ -63,38 +48,12 @@ export default function HomeScreen() {
       </header>
 
       <div className="home__stagewrap">
-        <section className="home__stage" aria-label="Bird preview">
+        <section className="home__stage" aria-label="Runner preview">
           <Suspense fallback={null}>
-            <HomeStage paused={settingsOpen || avatarsOpen || achievementsOpen || rewardsOpen} />
+            <HomeStage paused={settingsOpen || achievementsOpen || rewardsOpen} />
           </Suspense>
         </section>
 
-        {/* Every bird is one tap away: the six species, in the colour you have chosen when it is unlocked */}
-        {/* The bird strip picks the v1 bird; other versions draw their own avatar, so it is hidden there */}
-        {usesOriginalAvatar(version) && (
-        <div className="home__birds" role="radiogroup" aria-label="Choose your bird">
-          {AVATAR_SPECIES.map((sp) => {
-            const shown = avatarFor(sp.id, skin.color);
-            const pick = isAvatarUnlocked(shown, bestScore, theme.id) ? shown : avatarFor(sp.id, FREE_COLOR);
-            const active = skin.species === sp.id;
-            const p = pick.kind === 'firebird' ? [pick.palette.wing ?? '#ff6a1a', pick.palette.belly ?? '#ffb347'] : [pick.palette.mid, pick.palette.high];
-            return (
-              <button
-                key={sp.id}
-                type="button"
-                role="radio"
-                aria-checked={active}
-                className={`birdchip${active ? ' is-active' : ''}`}
-                style={{ '--skin': p[0], '--skin-2': p[1] }}
-                onClick={() => selectSkin(pick.id)}
-              >
-                <span className="birdchip__dot" aria-hidden="true" />
-                <span className="birdchip__name">{sp.name}</span>
-              </button>
-            );
-          })}
-        </div>
-        )}
       </div>
 
       <section className="home__brand">
@@ -102,12 +61,11 @@ export default function HomeScreen() {
           <span className="logo__fire">Fire</span>
           <span className="logo__flipper">Flipper</span>
         </h1>
-        <p className="edition">Journey to the Celestial City</p>
+        <p className="edition">Flame Runner</p>
         <p className="tagline">Five worlds. One extraordinary journey.</p>
       </section>
 
       <section className="home__actions">
-        <ModeSelect />
         <button
           type="button"
           className="play-btn"
@@ -179,12 +137,6 @@ export default function HomeScreen() {
           <TrophyIcon />
           <span>
             Rewards · {ownedCount(journey)}/{REWARDS.length}
-          </span>
-        </button>
-        <button type="button" className="ghost-btn home__bird" onClick={openAvatars}>
-          <FlameIcon />
-          <span>
-            Skins · {progress.unlocked}/{progress.total}
           </span>
         </button>
         </div>

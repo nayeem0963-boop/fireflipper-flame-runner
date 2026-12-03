@@ -6,14 +6,14 @@ import { computeScore, toMetres } from '../scoring/scoring.js';
 import { GAME_EVENTS } from '../events/gameEvents.js';
 import { createRng, randomSeed } from '../../utils/random.js';
 import { JOURNEY_LENGTH, MILESTONES, WORLD_COUNT, worldsCompleted } from '../world/worlds.js';
-import { PHASE } from '../game/createGameSim.js';
+import { PHASE } from '../game/phases.js';
 import { RUN } from './constants.js';
 import { pressJump, stepRunner } from './physics.js';
 import { createRunnerTrack, fillRunnerTrack, resetRunnerTrack } from './track.js';
 
 /**
  * The ground-runner simulation (the v2 game): plain JavaScript, no React, no Three.js. It has the same outward shape as the flying
- * game's simulation (createGameSim.js), so the game loop, the HUD, the event routing, the world scenery and the headless tests drive
+ * game's simulation (phases.js), so the game loop, the HUD, the event routing, the world scenery and the headless tests drive
  * it the same way; only the rules differ:
  *  - she runs on the land (the floor of whichever world she is in), there is no lava;
  *  - TAP is a jump (HOLD keeps its full power, Down drops fast), and there is nothing to flap in mid-air;

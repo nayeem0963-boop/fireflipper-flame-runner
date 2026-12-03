@@ -1,7 +1,7 @@
 {
   "name": "Fire Flipper",
   "short_name": "Fire Flipper",
-  "description": "Play Fire Flipper City and Journey to the Celestial City in your browser.",
+  "description": "Run through five worlds in your browser.",
   "id": "/",
   "start_url": "/",
   "scope": "/",

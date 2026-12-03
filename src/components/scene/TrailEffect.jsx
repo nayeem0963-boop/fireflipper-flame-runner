@@ -2,7 +2,7 @@ import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { AdditiveBlending, Color } from 'three';
 import { getNeutralGlowTexture } from '../../utils/textures.js';
-import { PHASE } from '../../systems/game/createGameSim.js';
+import { PHASE } from '../../systems/game/phases.js';
 
 /**
  * A cosmetic trail of glowing beads behind the bird, coloured by the chosen skin (see `trail` in avatars.js).
